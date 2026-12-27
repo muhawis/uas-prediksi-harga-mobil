@@ -1,0 +1,9 @@
+Car Sales.csv
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.streamlit/secrets.toml
+*.log
+prepare_public_data.py
+patch_deploy.py
