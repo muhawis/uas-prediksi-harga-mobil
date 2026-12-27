@@ -12,10 +12,7 @@ Aplikasi memiliki empat halaman:
 
 ## Dataset dan kualitas data
 
-Dataset terdiri dari 23.906 baris dan 16 kolom. Pemeriksaan awal menemukan:
-- 1 missing value pada kolom Customer Name.
-- 0 baris duplikat.
-- Tidak ada missing value pada delapan fitur pemodelan maupun target Price ($).
+Dataset mentah terdiri dari 23.906 baris dan 16 kolom. Pemeriksaan awal menemukan 1 missing value pada Customer Name dan 0 baris duplikat. Untuk repository publik, aplikasi menggunakan Car Sales Public.csv yang sudah disanitasi menjadi 9 kolom: delapan fitur pemodelan dan target Price ($). Dataset publik ini tidak memiliki missing value.
 
 Kolom identitas pelanggan dan dealer serta Gender tidak digunakan sebagai fitur prediksi. Delapan fitur yang digunakan:
 - Annual Income
@@ -29,7 +26,7 @@ Kolom identitas pelanggan dan dealer serta Gender tidak digunakan sebagai fitur 
 
 Target prediksi: Price ($).
 
-**Privasi:** dataset mentah mengandung nama pelanggan dan nomor telepon. Jangan mengunggah file Car Sales.csv ke repository publik. Aplikasi menampilkan ringkasan dan visualisasi agregat, bukan informasi pribadi pelanggan.
+**Privasi:** file Car Sales.csv asli tetap disimpan lokal dan tidak diunggah. Dataset publik menghapus Car_id, Date, Customer Name, Gender, Dealer_Name, Dealer_No, dan Phone. Dengan demikian, data pribadi pelanggan maupun atribut Gender tidak disertakan.
 
 ## Algoritma dan preprocessing
 
@@ -67,7 +64,7 @@ Random Forest terpilih karena menghasilkan RMSE yang lebih rendah pada data test
 
    `streamlit run car_sales_app.py`
 
-File Car Sales Public.csv, model_car_price.pkl, dan model_info.json harus tersedia di folder yang sama dengan car_sales_app.py.
+File Car Sales Public.csv harus tersedia di folder yang sama dengan car_sales_app.py. Model dilatih otomatis saat aplikasi pertama kali dijalankan.
 
 ## Deployment ke Streamlit Community Cloud
 
@@ -77,15 +74,14 @@ File Car Sales Public.csv, model_car_price.pkl, dan model_info.json harus tersed
 4. Pilih Deploy. Streamlit akan memasang dependensi dari requirements.txt.
 5. Setelah status aplikasi menjadi Running, gunakan URL aplikasi yang diberikan Streamlit.
 
-Aplikasi memuat pipeline model yang sudah dilatih dari model_car_price.pkl, sehingga tidak perlu melatih ulang model setiap kali aplikasi dibuka. Dataset publik yang disertakan hanya berisi fitur pemodelan dan target.
+Aplikasi memuat pipeline model yang sudah dilatih dari model_car_price.pkl dan ringkasan evaluasi dari model_info.json. Model tidak perlu dilatih ulang setiap kali aplikasi dibuka. Dataset publik yang disertakan hanya berisi fitur pemodelan dan target.
 
 ## File utama
 
 - car_sales_app.py — aplikasi Streamlit, EDA, evaluasi, dan prediksi.
-- Car Sales Public.csv — dataset aman untuk aplikasi, hanya berisi delapan fitur pemodelan dan target; tidak memuat nama, nomor telepon, identitas dealer, atau Gender.
-- Car Sales.csv — dataset mentah lokal (jangan unggah ke repository publik karena berisi data pribadi).
-- model_car_price.pkl — pipeline model terpilih.
-- model_info.json — metadata fitur dan hasil perbandingan model.
+- Car Sales Public.csv — dataset publik yang telah disanitasi; hanya berisi delapan fitur pemodelan dan target.
+- Car Sales.csv — dataset mentah lokal, tidak diunggah ke repository publik.
+- model_car_price.pkl dan model_info.json — file hasil pelatihan yang dibuat otomatis saat aplikasi berjalan; tidak perlu diunggah ke GitHub.
 - requirements.txt — versi library.
 - README.md — dokumentasi proyek.
 
@@ -98,3 +94,5 @@ Aplikasi memuat pipeline model yang sudah dilatih dari model_car_price.pkl, sehi
 - joblib: 1.5.3
 
 Versi tersebut dicantumkan pada requirements.txt agar lingkungan deployment menggunakan versi yang sama dengan lingkungan saat pipeline model dibuat.
+
+[executed on device: WIN-2S1L8FQN0JC (5dcd91c3-2728-43a5-81a1-d38ddd041737)]
