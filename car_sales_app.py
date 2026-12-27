@@ -461,6 +461,22 @@ elif page == "Dataset & EDA":
 
 # HALAMAN 3: EVALUASI MODEL
 elif page == "Model Evaluation":
+    st.subheader("Jenis masalah dan metrik evaluasi")
+    st.info(
+        "Proyek AutoValue merupakan masalah regresi karena model memprediksi nilai harga mobil "
+        "dalam bentuk angka kontinu (Price ($)), bukan menentukan kelas atau kelompok data."
+    )
+    st.markdown(
+        """
+**Metrik yang digunakan untuk regresi:**
+- **MAE (Mean Absolute Error):** rata-rata selisih absolut antara harga aktual dan harga prediksi. Semakin kecil, semakin baik.
+- **RMSE (Root Mean Squared Error):** mengukur kesalahan prediksi dan memberi penalti lebih besar pada kesalahan yang jauh. Semakin kecil, semakin baik.
+- **R? (Coefficient of Determination):** menunjukkan proporsi variasi harga pada data uji yang dapat dijelaskan model. Semakin mendekati 1, semakin baik.
+
+**Mengapa bukan metrik klasifikasi atau clustering?** Accuracy, Precision, Recall, F1-score, dan Confusion Matrix digunakan untuk mengevaluasi klasifikasi, sedangkan Silhouette Score digunakan untuk clustering. Metrik tersebut tidak sesuai karena target AutoValue adalah angka harga mobil, bukan label kelas atau cluster.
+        """
+    )
+    st.divider()
     st.subheader("Perbandingan algoritma")
     st.markdown(
         '<p class="section-note">Kedua algoritma dilatih dan diuji menggunakan pembagian data yang sama agar perbandingan lebih adil.</p>',
