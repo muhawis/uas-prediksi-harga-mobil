@@ -584,6 +584,3 @@ elif page == "Prediksi Harga":
                 st.dataframe(input_data, width="stretch", hide_index=True)
         except Exception as error:
             st.error(f"Prediksi gagal dilakukan: {error}")
-
-
-[executed on device: WIN-2S1L8FQN0JC (5dcd91c3-2728-43a5-81a1-d38ddd041737)]
