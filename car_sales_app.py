@@ -187,7 +187,7 @@ border-radius:10px;box-shadow:none;}
 @st.cache_data(show_spinner="Membaca dataset...")
 def load_dataset():
     if not DATA_PATH.exists():
-        raise FileNotFoundError("File Car Sales.csv tidak ditemukan. Letakkan CSV di folder yang sama dengan aplikasi.")
+        raise FileNotFoundError("File Car Sales Public.csv tidak ditemukan. Letakkan CSV di folder yang sama dengan aplikasi.")
     try:
         data = pd.read_csv(DATA_PATH, encoding="utf-8-sig", low_memory=False)
     except UnicodeDecodeError:
@@ -585,3 +585,5 @@ elif page == "Prediksi Harga":
         except Exception as error:
             st.error(f"Prediksi gagal dilakukan: {error}")
 
+
+[executed on device: WIN-2S1L8FQN0JC (5dcd91c3-2728-43a5-81a1-d38ddd041737)]
