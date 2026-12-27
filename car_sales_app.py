@@ -22,12 +22,12 @@ MODEL_PATH = BASE_DIR / "model_car_price.pkl"
 INFO_PATH = BASE_DIR / "model_info.json"
 
 TARGET = "Price ($)"
-NUMERIC_FEATURES = ["Annual Income"]
+NUMERIC_FEATURES = []
 CATEGORICAL_FEATURES = [
     "Company", "Model", "Engine", "Transmission",
     "Color", "Body Style", "Dealer_Region"
 ]
-FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+FEATURES = CATEGORICAL_FEATURES
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
 
@@ -203,19 +203,16 @@ def load_dataset():
     missing = [column for column in FEATURES if column not in data.columns]
     if missing:
         raise ValueError("Kolom fitur tidak ditemukan: " + ", ".join(missing))
-    data["Annual Income"] = pd.to_numeric(data["Annual Income"], errors="coerce")
     data[TARGET] = pd.to_numeric(data[TARGET], errors="coerce")
     return data
 
 
 def make_preprocessor():
-    numeric = Pipeline([("imputer", SimpleImputer(strategy="median"))])
     categorical = Pipeline([
         ("imputer", SimpleImputer(strategy="most_frequent")),
         ("onehot", OneHotEncoder(handle_unknown="ignore")),
     ])
     return ColumnTransformer([
-        ("numeric", numeric, NUMERIC_FEATURES),
         ("categorical", categorical, CATEGORICAL_FEATURES),
     ], remainder="drop")
 
@@ -275,9 +272,6 @@ def train_and_evaluate(data):
         "random_state": RANDOM_STATE,
         "selection_metric": "RMSE",
         "categories": category_options,
-        "income_min": int(data["Annual Income"].min()),
-        "income_max": int(data["Annual Income"].max()),
-        "income_median": int(data["Annual Income"].median()),
     }
     with open(INFO_PATH, "w", encoding="utf-8") as file:
         json.dump(info, file, indent=4, ensure_ascii=False)
@@ -348,7 +342,7 @@ st.caption(descriptions[page])
 if page == "Dashboard":
     st.subheader("Ringkasan proyek")
     st.markdown(
-        '<p class="section-note">Aplikasi Machine Learning untuk memperkirakan harga mobil berdasarkan karakteristik kendaraan dan pendapatan tahunan.</p>',
+        '<p class="section-note">Aplikasi Machine Learning untuk memperkirakan harga mobil berdasarkan karakteristik kendaraan.</p>',
         unsafe_allow_html=True,
     )
     c1, c2, c3, c4 = st.columns(4)
@@ -367,7 +361,7 @@ Penentuan harga mobil dapat menjadi tidak konsisten jika hanya mengandalkan perk
 
 **Data problem**
 
-Dataset Car Sales berisi catatan penjualan mobil. Delapan fitur dipakai untuk memprediksi kolom Price ($): Annual Income, Company, Model, Engine, Transmission, Color, Body Style, dan Dealer Region.
+Dataset Car Sales berisi catatan penjualan mobil. Tujuh fitur karakteristik kendaraan dipakai untuk memprediksi kolom Price ($): Company, Model, Engine, Transmission, Color, Body Style, dan Dealer Region.
 """)
     with right:
         st.markdown("#### Ringkasan pemodelan")
@@ -435,7 +429,7 @@ elif page == "Dataset & EDA":
 
     st.divider()
     st.subheader("Statistik deskriptif")
-    st.dataframe(df[["Annual Income", TARGET]].describe().T, width="stretch")
+    st.dataframe(df[[TARGET]].describe().T, width="stretch")
 
     st.subheader("Eksplorasi data")
     left, right = st.columns(2)
@@ -452,11 +446,9 @@ elif page == "Dataset & EDA":
 
     left, right = st.columns(2)
     with left:
-        st.markdown("#### Pendapatan tahunan dan harga mobil")
-        scatter = df[["Annual Income", TARGET]].dropna()
-        if len(scatter) > 2500:
-            scatter = scatter.sample(2500, random_state=RANDOM_STATE)
-        st.scatter_chart(scatter, x="Annual Income", y=TARGET, width="stretch")
+        st.markdown("#### Distribusi harga berdasarkan merek")
+        company_price = df.groupby("Company")[TARGET].median().sort_values(ascending=False).head(10).to_frame("Median Harga ($)")
+        st.bar_chart(company_price, width="stretch")
     
     with right:
         st.markdown("#### Median harga berdasarkan body style")
@@ -516,7 +508,6 @@ elif page == "Model Evaluation":
     st.write("- Fitur: " + ", ".join(FEATURES))
 
     with st.expander("Detail preprocessing"):
-        st.write("- Fitur numerik Annual Income: imputasi median.")
         st.write("- Fitur kategorikal: imputasi modus (most frequent).")
         st.write("- Fitur kategorikal diubah menggunakan OneHotEncoder.")
         st.write("- StandardScaler tidak digunakan karena model berbasis pohon keputusan tidak memerlukan penskalaan fitur.")
@@ -531,14 +522,6 @@ elif page == "Prediksi Harga":
     )
     categories = info["categories"]
     with st.form("prediction_form"):
-        st.markdown("#### Informasi pendapatan")
-        annual_income = st.number_input(
-            "Annual Income ($)",
-            min_value=int(info["income_min"]),
-            max_value=int(info["income_max"]),
-            value=int(info["income_median"]),
-            step=1000,
-        )
         st.markdown("#### Karakteristik kendaraan")
         col1, col2 = st.columns(2)
         with col1:
@@ -560,7 +543,6 @@ elif page == "Prediksi Harga":
 
     if submitted:
         input_data = pd.DataFrame([{
-            "Annual Income": annual_income,
             "Company": company,
             "Model": model_name,
             "Engine": engine,

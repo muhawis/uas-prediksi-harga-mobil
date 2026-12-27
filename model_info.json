@@ -3,23 +3,22 @@
     "comparison": [
         {
             "Model": "Random Forest",
-            "MAE ($)": 4485.012072747653,
-            "RMSE ($)": 8767.612521370611,
-            "R²": 0.6368387266042884
+            "MAE ($)": 4376.887679505727,
+            "RMSE ($)": 8353.869628422774,
+            "R²": 0.6703051066013272
         },
         {
             "Model": "Decision Tree",
-            "MAE ($)": 4665.862166822675,
-            "RMSE ($)": 10295.614416027009,
-            "R²": 0.49922646115614444
+            "MAE ($)": 4351.905363719958,
+            "RMSE ($)": 8451.119378259413,
+            "R²": 0.6625842842593812
         }
     ],
     "train_rows": 19124,
     "test_rows": 4782,
     "total_rows": 23906,
-    "feature_count": 8,
+    "feature_count": 7,
     "features": [
-        "Annual Income",
         "Company",
         "Model",
         "Engine",
@@ -250,8 +249,5 @@
             "Pasco",
             "Scottsdale"
         ]
-    },
-    "income_min": 10080,
-    "income_max": 11200000,
-    "income_median": 735000
+    }
 }
