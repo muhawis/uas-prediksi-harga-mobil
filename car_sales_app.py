@@ -22,6 +22,7 @@ MODEL_PATH = BASE_DIR / "model_car_price.pkl"
 INFO_PATH = BASE_DIR / "model_info.json"
 
 TARGET = "Price ($)"
+ORIGINAL_ATTRIBUTE_COUNT = 16
 NUMERIC_FEATURES = []
 CATEGORICAL_FEATURES = [
     "Company", "Model", "Engine", "Transmission",
@@ -347,9 +348,14 @@ if page == "Dashboard":
     )
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total baris dataset", f"{len(df):,}")
-    c2.metric("Jumlah atribut", str(df.shape[1]))
-    c3.metric("Fitur pemodelan", str(len(FEATURES)))
+    c2.metric("Atribut dataset awal", str(ORIGINAL_ATTRIBUTE_COUNT))
+    c3.metric("Fitur input pemodelan", str(len(FEATURES)))
     c4.metric("Model terpilih", best_name)
+    st.caption(
+        f"Dataset awal memiliki {ORIGINAL_ATTRIBUTE_COUNT} atribut. Setelah seleksi fitur, "
+        f"{len(FEATURES)} fitur input dan 1 atribut target ({TARGET}) digunakan dalam pemodelan "
+        f"({len(FEATURES) + 1} kolom)."
+    )
 
     st.subheader("Tentang proyek")
     left, right = st.columns([1.25, 1])
