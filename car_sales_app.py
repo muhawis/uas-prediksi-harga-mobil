@@ -387,44 +387,48 @@ Dataset Car Sales berisi catatan penjualan mobil. Tujuh fitur karakteristik kend
 
 # HALAMAN 2: DATASET DAN EDA
 elif page == "Dataset & EDA":
+    # Target Price ($) tetap digunakan secara internal untuk pelatihan model,
+    # tetapi tidak ditampilkan pada halaman Dataset & EDA.
+    eda_df = df[FEATURES].copy()
+
     st.subheader("Kualitas dataset")
     st.markdown(
-        '<p class="section-note">Pemeriksaan dilakukan pada dataset asli sebelum preprocessing. Nilai data pribadi tidak ditampilkan.</p>',
+        '<p class="section-note">Pemeriksaan dan eksplorasi ditampilkan untuk tujuh fitur karakteristik kendaraan.</p>',
         unsafe_allow_html=True,
     )
-    total_missing = int(df.isna().sum().sum())
-    duplicates = int(df.duplicated().sum())
+    total_missing = int(eda_df.isna().sum().sum())
+    duplicates = int(eda_df.duplicated().sum())
     q1, q2, q3, q4 = st.columns(4)
-    q1.metric("Total data", f"{len(df):,}")
-    q2.metric("Total kolom", str(df.shape[1]))
+    q1.metric("Total data", f"{len(eda_df):,}")
+    q2.metric("Jumlah fitur", str(eda_df.shape[1]))
     q3.metric("Missing values", f"{total_missing:,}")
     q4.metric("Baris duplikat", f"{duplicates:,}")
 
     quality = pd.DataFrame({
-        "Kolom": df.columns,
-        "Tipe Data": [str(dtype) for dtype in df.dtypes],
-        "Missing Values": df.isna().sum().values,
-        "Missing (%)": (df.isna().mean().values * 100).round(2),
-        "Nilai Unik": df.nunique(dropna=True).values,
+        "Kolom": eda_df.columns,
+        "Tipe Data": [str(dtype) for dtype in eda_df.dtypes],
+        "Missing Values": eda_df.isna().sum().values,
+        "Missing (%)": (eda_df.isna().mean().values * 100).round(2),
+        "Nilai Unik": eda_df.nunique(dropna=True).values,
     })
-    st.markdown("#### Detail kualitas setiap kolom")
+    st.markdown("#### Detail kualitas setiap fitur")
     st.dataframe(quality, width="stretch", hide_index=True)
 
     if total_missing:
         missing_message = (
-            f"Ditemukan {total_missing} nilai kosong. Kolom: "
+            f"Ditemukan {total_missing} nilai kosong pada fitur: "
             + ", ".join(
                 f"{column} ({int(count)})"
-                for column, count in df.isna().sum().items() if count > 0
+                for column, count in eda_df.isna().sum().items() if count > 0
             )
         )
     else:
-        missing_message = "Tidak ditemukan missing values pada dataset."
+        missing_message = "Tidak ditemukan missing values pada tujuh fitur kendaraan."
 
     duplicate_message = (
-        "Tidak ditemukan baris duplikat."
+        "Tidak ditemukan baris duplikat berdasarkan tujuh fitur kendaraan."
         if duplicates == 0
-        else f"Ditemukan {duplicates} baris duplikat."
+        else f"Ditemukan {duplicates} baris duplikat berdasarkan tujuh fitur kendaraan."
     )
     st.markdown(
         f'<div class="notice">{missing_message}</div>'
@@ -432,37 +436,33 @@ elif page == "Dataset & EDA":
         unsafe_allow_html=True,
     )
 
-
     st.divider()
-    st.subheader("Statistik deskriptif")
-    st.dataframe(df[[TARGET]].describe().T, width="stretch")
+    st.subheader("Statistik deskriptif fitur")
+    st.dataframe(eda_df.describe(include="all").T, width="stretch")
 
     st.subheader("Eksplorasi data")
     left, right = st.columns(2)
     with left:
-        st.markdown("#### Distribusi harga mobil")
-        bins = pd.cut(df[TARGET].dropna(), bins=12)
-        distribution = bins.value_counts(sort=False).rename_axis("Rentang harga").to_frame("Jumlah mobil")
-        distribution.index = distribution.index.astype(str)
-        st.bar_chart(distribution, width="stretch")
-    with right:
         st.markdown("#### 10 merek dengan jumlah data terbanyak")
-        company_counts = df["Company"].value_counts().head(10).sort_values()
+        company_counts = eda_df["Company"].value_counts().head(10).sort_values()
         st.bar_chart(company_counts, horizontal=True, width="stretch")
+    with right:
+        st.markdown("#### Distribusi body style")
+        body_counts = eda_df["Body Style"].value_counts().sort_values()
+        st.bar_chart(body_counts, horizontal=True, width="stretch")
 
     left, right = st.columns(2)
     with left:
-        st.markdown("#### Distribusi harga berdasarkan merek")
-        company_price = df.groupby("Company")[TARGET].median().sort_values(ascending=False).head(10).to_frame("Median Harga ($)")
-        st.bar_chart(company_price, width="stretch")
-    
+        st.markdown("#### Distribusi jenis transmisi")
+        transmission_counts = eda_df["Transmission"].value_counts().sort_values()
+        st.bar_chart(transmission_counts, horizontal=True, width="stretch")
     with right:
-        st.markdown("#### Median harga berdasarkan body style")
-        body_price = df.groupby("Body Style")[TARGET].median().sort_values(ascending=False).to_frame("Median Harga ($)")
-        st.bar_chart(body_price, width="stretch")
+        st.markdown("#### 10 model mobil terbanyak")
+        model_counts = eda_df["Model"].value_counts().head(10).sort_values()
+        st.bar_chart(model_counts, horizontal=True, width="stretch")
 
-    st.markdown("#### Pratinjau data untuk analisis")
-    st.dataframe(df[FEATURES + [TARGET]].head(10), width="stretch", hide_index=True)
+    st.markdown("#### Pratinjau data fitur")
+    st.dataframe(eda_df.head(10), width="stretch", hide_index=True)
 
 
 # HALAMAN 3: EVALUASI MODEL
