@@ -367,7 +367,7 @@ Penentuan harga mobil dapat menjadi tidak konsisten jika hanya mengandalkan perk
 
 **Data problem**
 
-Dataset Car Sales berisi catatan penjualan mobil. Tujuh fitur karakteristik kendaraan dipakai untuk memprediksi harga: Company, Model, Engine, Transmission, Color, Body Style, dan Dealer Region.
+Dataset Car Sales berisi catatan penjualan mobil. Tujuh fitur karakteristik kendaraan yang digunakan untuk memprediksi harga: Company, Model, Engine, Transmission, Color, Body Style, dan Dealer Region.
 """)
     with right:
         st.markdown("#### Ringkasan pemodelan")
