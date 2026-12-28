@@ -397,7 +397,9 @@ elif page == "Dataset & EDA":
         unsafe_allow_html=True,
     )
     total_missing = int(eda_df.isna().sum().sum())
-    duplicates = int(eda_df.duplicated().sum())
+    # Duplikat dihitung dari seluruh kolom, termasuk target, agar
+    # transaksi dengan fitur sama tetapi harga berbeda tidak dianggap duplikat.
+    duplicates = int(df.duplicated().sum())
     q1, q2, q3, q4 = st.columns(4)
     q1.metric("Total data", f"{len(eda_df):,}")
     q2.metric("Jumlah fitur", str(eda_df.shape[1]))
@@ -426,9 +428,9 @@ elif page == "Dataset & EDA":
         missing_message = "Tidak ditemukan missing values pada tujuh fitur kendaraan."
 
     duplicate_message = (
-        "Tidak ditemukan baris duplikat berdasarkan tujuh fitur kendaraan."
+        "Tidak ditemukan baris duplikat identik pada seluruh kolom dataset."
         if duplicates == 0
-        else f"Ditemukan {duplicates} baris duplikat berdasarkan tujuh fitur kendaraan."
+        else f"Ditemukan {duplicates} baris duplikat identik pada seluruh kolom dataset."
     )
     st.markdown(
         f'<div class="notice">{missing_message}</div>'
